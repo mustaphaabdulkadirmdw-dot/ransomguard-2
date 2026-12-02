@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RansomGuard 2.0</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#0b1220;
+ color:#edf4ff;
+ font-family:Arial,sans-serif;
+}
+header{
+ background:#111d30;
+ padding:22px;
+ border-bottom:1px solid #263852;
+}
+header h1{margin:0;color:#43b9ff}
+header p{color:#9eb0c9;margin-bottom:0}
+main{max-width:1000px;margin:30px auto;padding:15px}
+.card{
+ background:#142238;
+ border:1px solid #263b57;
+ border-radius:12px;
+ padding:22px;
+ margin-bottom:20px;
+}
+h2{margin-top:0;font-size:19px}
+.upload{
+ border:2px dashed #398ac4;
+ padding:35px 15px;
+ text-align:center;
+ border-radius:10px;
+}
+input{max-width:100%;margin-top:15px}
+button{
+ background:#168bd0;
+ color:white;
+ border:0;
+ border-radius:7px;
+ padding:13px 22px;
+ font-weight:bold;
+ cursor:pointer;
+ margin-top:15px;
+}
+button:disabled{opacity:.5}
+.status{color:#9eb0c9}
+#result{
+ margin-top:18px;
+ padding:15px;
+ background:#0b1729;
+ border-radius:8px;
+ overflow-wrap:anywhere;
+}
+footer{text-align:center;color:#8295af;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<h1>RansomGuard 2.0</h1>
+<p>Ransomware Detection and File Security System</p>
+</header>
+
+<main>
+<div class="card">
+<h2>Security Dashboard</h2>
+<p class="status">Monitor and examine files for suspicious characteristics.</p>
+</div>
+
+<div class="card">
+<h2>File Scanner</h2>
+<div class="upload">
+<p>Select a file for security analysis</p>
+<input type="file" id="fileInput">
+<br>
+<button id="scanButton" onclick="scanFile()">Scan File</button>
+</div>
+<div id="result">
+<p class="status">Waiting for a file to be selected.</p>
+</div>
+</div>
+
+<div class="card">
+<h2>Detection Information</h2>
+<p>System: RansomGuard 2.0</p>
+<p>Purpose: Defensive ransomware detection</p>
+<p>Analysis: File metadata and suspicious indicators</p>
+</div>
+</main>
+
+<footer>
+RansomGuard 2.0 | Computer Science Project | 2026
+</footer>
+
+<script>
+async function scanFile(){
+ const input=document.getElementById("fileInput");
+ const result=document.getElementById("result");
+ const button=document.getElementById("scanButton");
+ const file=input.files[0];
+
+ if(!file){
+  result.textContent="Please select a file first.";
+  return;
+ }
+
+ button.disabled=true;
+ result.textContent="Analyzing file metadata...";
+
+ const extension=file.name.split(".").pop().toLowerCase();
+ const suspicious=["locked","encrypted","crypt","pay","wallet"];
+ const suspiciousName=suspicious.some(word=>
+ file.name.toLowerCase().includes(word)
+ );
+
+ const indicators=[];
+
+ if(suspiciousName){
+  indicators.push("Suspicious filename pattern");
+ }
+
+ if(extension==="exe" || extension==="bat" ||
+ extension==="cmd" || extension==="js"){
+  indicators.push("Executable or script file type");
+ }
+
+ if(file.size===0){
+  indicators.push("Empty file");
+ }
+
+ result.innerHTML=`
+ <h3>Scan Results</h3>
+ <p>Filename: ${escapeHTML(file.name)}</p>
+ <p>File size: ${file.size} bytes</p>
+ <p>Extension: ${escapeHTML(extension)}</p>
+ <p>Indicators found: ${indicators.length}</p>
+ <p>Assessment: ${indicators.length ?
+ "Review recommended" : "No basic indicators detected"}</p>
+ <p>Note: This preliminary scan does not prove whether a file is ransomware.</p>
+ `;
+ button.disabled=false;
+}
+
+function escapeHTML(value){
+ return value.replace(/[&<>"']/g,char=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ }[char]));
+}
+</script>
+</body>
+</html>
